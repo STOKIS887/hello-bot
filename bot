@@ -1,0 +1,69 @@
+from aiogram import Bot, Dispatcher, types
+from aiogram.filters import Command
+from aiogram.types import Message
+from aiogram.enums import ParseMode
+import asyncio
+from g4f.client import Client
+import g4f.models
+
+# Токен бота (получаем у @BotFather)
+BOT_TOKEN = "8549818077:AAHEKFtRC4ykjfCnqYSQUeyuXmwtaDBHjIE"
+
+
+# Инициализация бота и диспетчера
+bot = Bot(token=BOT_TOKEN)
+dp = Dispatcher()
+
+
+# Обработчик команды /start
+@dp.message(Command("start"))
+async def cmd_start(message: Message):
+    await message.answer("Правила, которые следует прочитать перед началом диалога:\n"
+                         "1. Представиться при первом контакте.\n"
+                         "Пример: Виктор, здравствуйте! Это Марина Полетаева,\n"
+                         "Компания «Поларис люкс». Мы с вами обсуждали запуск совместной кампании по овощерезкам.\n"
+                         "-----------------------------------\n"
+                         "2. Не ждать ответа\n"
+                         "Если у вас к человеку вопрос, поприветствуйте его и сразу задавайте.\n"
+                         "Нельзя писать «Привет» и ждать ответа.\n"
+                         "-----------------------------------\n"
+                         "3. Делить сообщение на смысловые части.\n"
+                         "В одном сообщении должна быть одна мысль, один вопрос или одно предложение.\n"
+                         "Представьте, что человек должен свайпнуть сообщение и ответить конкретно на него.\n"
+                         "-----------------------------------\n"
+                         "4. Придерживаться темы.\n"
+                         "-----------------------------------\n"
+                         "5. Голосовые\n"
+                         "Голосовухи слать можно, если у вас есть об этом договоренность с получателем.\n"
+                         "Если её ещё нет, нужно получить.\n"
+                         "Спросите, будет ли человеку удобно послушать голосовое.\n"
+                         "Обычно люди скажут «Да, без проблем».\n"
+                         "-----------------------------------\n"
+                         "6. Ничего хорошего не пишется после 10 вечера.")
+
+# Обработчик команды /help
+@dp.message(Command("help"))
+async def cmd_help(message: Message):
+    await message.answer("Бот, который обучает манерам общения в чате")
+
+# Обработчик текстовых сообщений
+@dp.message()
+async def echo_message(message: Message):
+    await send_request_gpt(message.text, message)
+
+# Асинхронная функция для запроса к GPT
+async def send_request_gpt(content, message):
+    client = Client()
+    resp = client.chat.completions.create(
+        model=g4f.models.gpt_4,
+        messages=[{"role":"user","content":content}],
+        web_search=False
+    )
+    response_text = resp.choices[0].message.content
+    await message.answer(response_text)
+
+# Запуск бота
+async def main():
+    await dp.start_polling(bot)
+
+await main()
